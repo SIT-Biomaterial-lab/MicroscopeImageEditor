@@ -20,11 +20,12 @@ const ColorCircle = ({
 }) => {
   const style = useMemo(() => {
     switch (color) {
-      case "default":
+      case "default": {
         const slashColor = isSelected ? "#334155" : "#cbd5e1";
         return {
           background: `linear-gradient(45deg,transparent 0%,transparent 46%,${slashColor} 46%,${slashColor} 54%,transparent 54%,transparent 100%)`,
         };
+      }
       case "red":
         return { backgroundColor: isSelected ? "#f00" : "#f99" };
       case "green":
@@ -67,7 +68,7 @@ const ColorSelector = () => {
               setImageColor(color, selectedId);
             }}
             isSelected={
-              !!selectedImage
+              selectedImage
                 ? (selectedImage.microscopeType === "upright" &&
                     color === "default") ||
                   (selectedImage.microscopeType === "inverted" &&

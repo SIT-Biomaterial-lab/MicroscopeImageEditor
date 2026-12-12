@@ -16,6 +16,8 @@ const NumericInput: React.FC<Props> = ({ outerState, setOuterState, disabled, re
   useEffect(() => {
     setRawValue(outerState.toString());
     setOuterState(outerState);
+    // setOuterState は親が毎回新しい関数を渡すため、依存に入れると毎レンダーで再実行される
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outerState]);
 
 
@@ -33,7 +35,7 @@ const NumericInput: React.FC<Props> = ({ outerState, setOuterState, disabled, re
     const newValue = isNaN(parsed) ? defaultValue : parsed;
     setRawValue(newValue.toString());
     setOuterState(newValue);
-  }, [rawValue, rejectNegative, setOuterState]);
+  }, [rawValue, rejectNegative, setOuterState, defaultValue]);
 
   return (
     <Input

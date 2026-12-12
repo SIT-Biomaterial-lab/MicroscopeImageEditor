@@ -11,7 +11,7 @@ export const imageUpdaterAtom = atom(
     get,
     set,
     newImageItems: Partial<Omit<LoadedImage, "color" | "editedImage">>,
-    id: Symbol
+    id: symbol
   ) => {
     const image = get(imageAtom).find((element) => element.id === id);
     if (!image) return;
@@ -31,7 +31,7 @@ export const imageUpdaterAtom = atom(
 );
 export const imageColorSwitcherAtom = atom(
   null,
-  (_, set, color: ColorOption, id: Symbol) => {
+  (_, set, color: ColorOption, id: symbol) => {
     // const image = get(imageAtom).find((element) => element.id === id);
     // if (!image) return;
     set(imageAtom, (prev) =>
@@ -48,13 +48,13 @@ export const imageColorSwitcherAtom = atom(
 export const imageAdderAtom = atom(null, (_, set, image: LoadedImage) => {
   set(imageAtom, (prev) => [...prev, image]);
 });
-export const imageDeleterAtom = atom(null, (get, set, id: Symbol) => {
+export const imageDeleterAtom = atom(null, (get, set, id: symbol) => {
   const image = get(imageAtom).find((element) => element.id === id);
   if (!image) return;
   set(imageAtom, (prev) => prev.filter((element) => element.id !== id));
 });
 
-export const selectedIdAtom = atom<Symbol | undefined>(undefined);
+export const selectedIdAtom = atom<symbol | undefined>(undefined);
 export const selectedImageAtom = atom<LoadedImage | undefined>((get) => {
   const loadedImages = get(imageAtom);
   const selectedId = get(selectedIdAtom);

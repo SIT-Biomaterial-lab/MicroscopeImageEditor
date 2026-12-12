@@ -16,7 +16,7 @@ const App = () => {
   const [, addLoadedImage] = useAtom(imageAdderAtom);
   const onDrop = useCallback((acceptedFiles: File[]) => {
     readFiles(addLoadedImage)(acceptedFiles);
-  }, []);
+  }, [addLoadedImage]);
 
   const { getRootProps } = useDropzone({
     onDrop,
@@ -34,7 +34,7 @@ const App = () => {
     return () => {
       window.removeEventListener("beforeunload", handleUnload);
     };
-  }, []);
+  }, [handleUnload]);
 
   return (
     <div className="flex flex-col h-screen">

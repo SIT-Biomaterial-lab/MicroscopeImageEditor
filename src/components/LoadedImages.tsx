@@ -22,7 +22,7 @@ const LoadedImages: React.FC<Props> = ({ className }) => {
   const [selectedId] = useAtom(selectedIdAtom);
   const [, addLoadedImage] = useAtom(imageAdderAtom);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const imagesRef = useRef<Map<Symbol, ExecDownloadRef>>();
+  const imagesRef = useRef<Map<symbol, ExecDownloadRef>>();
 
   const getMap = () => {
     if (!imagesRef.current) {

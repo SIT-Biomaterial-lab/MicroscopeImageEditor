@@ -33,7 +33,7 @@ describe('LoadedImageItem コンポーネント', () => {
     } as unknown as LoadedImage;
 
     const store = createStore();
-    store.set(selectedIdAtom, undefined as unknown as Symbol | undefined);
+    store.set(selectedIdAtom, undefined as unknown as symbol | undefined);
     render(
       <Provider store={store}>
         <DummySelectedViewer />
