@@ -164,6 +164,18 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
       ]
     );
 
+    // スケールバーの左上の座標。
+    // 保存された位置のままだと画像の外にはみ出す場合(長いスケールバーなど)は、
+    // 線が切れて短く保存されないよう、画像の内側に収める。
+    const scalebarGroupX = Math.min(
+      Math.max(imageWidth - (scalebarPosX + scalebarGroupWidth / 2), 0),
+      Math.max(imageWidth - scalebarGroupWidth, 0)
+    );
+    const scalebarGroupY = Math.min(
+      Math.max(imageHeight - (scalebarPosY + scalebarGroupHeight / 2), 0),
+      Math.max(imageHeight - scalebarGroupHeight, 0)
+    );
+
     // 画像の縦横の寸法を取得
     useEffect(() => {
       if (!originImage) return;
@@ -270,8 +282,8 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
               {editedImage && (
                 <Layer>
                   <Group
-                    x={imageWidth - (scalebarPosX + scalebarGroupWidth / 2)}
-                    y={imageHeight - (scalebarPosY + scalebarGroupHeight / 2)}
+                    x={scalebarGroupX}
+                    y={scalebarGroupY}
                     draggable={draggable}
                     ref={scalebarGroupRef}
                     height={scalebarGroupHeight}

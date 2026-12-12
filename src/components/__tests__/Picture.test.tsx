@@ -208,6 +208,58 @@ describe('Picture コンポーネント', () => {
     expect(konva.text?.fontSize).toBe(fontSize);
   });
 
+  it('既定の位置ではみ出す長さのときは、画像の右端に収まるよう寄せること', () => {
+    // 倒立顕微鏡 x100 の 100um は約 221px。中央を右端から 100px に置くと約 10px はみ出す
+    const originImage = createSizedImage(1938, 1460);
+    renderPicture(
+      createImageItem({
+        originImage,
+        editedImage: originImage,
+        microscopeType: 'inverted',
+        objLens: 'x100',
+      })
+    );
+    const barLength = 100 * DPM_CONFIG.inverted.x100 * 1e-6;
+    expect(barLength).toBeGreaterThan(200);
+    expect(konva.group?.x).toBeCloseTo(1938 - barLength);
+    expect((konva.group?.x as number) + barLength).toBeLessThanOrEqual(1938);
+    // 縦方向ははみ出していないので、設定どおりの位置のまま
+    const groupHeight =
+      DEFAULT_SCALEBAR_STATE.fontSize + DEFAULT_SCALEBAR_STATE.lineWidth;
+    expect(konva.group?.y).toBeCloseTo(
+      1460 - (DEFAULT_SCALEBAR_STATE.scalebarPosY + groupHeight / 2)
+    );
+  });
+
+  it('保存された位置が画像の外でも、画像の内側に収めて描画すること', () => {
+    const { store } = renderPicture(createImageItem());
+    const groupWidth = Math.max(TEXT_WIDTH, BAR_LENGTH_PX);
+    const groupHeight =
+      DEFAULT_SCALEBAR_STATE.fontSize + DEFAULT_SCALEBAR_STATE.lineWidth;
+
+    // 右下の外側
+    act(() => {
+      store.set(scalebarAtom, (prev) => ({
+        ...prev,
+        scalebarPosX: -500,
+        scalebarPosY: -500,
+      }));
+    });
+    expect(konva.group?.x).toBeCloseTo(IMAGE_WIDTH - groupWidth);
+    expect(konva.group?.y).toBeCloseTo(IMAGE_HEIGHT - groupHeight);
+
+    // 左上の外側
+    act(() => {
+      store.set(scalebarAtom, (prev) => ({
+        ...prev,
+        scalebarPosX: 5000,
+        scalebarPosY: 5000,
+      }));
+    });
+    expect(konva.group?.x).toBe(0);
+    expect(konva.group?.y).toBe(0);
+  });
+
   it('文字がスケールバーより長いときは文字の幅に合わせること', () => {
     // x500 の 20um は約 171px。文字幅をそれより大きくする
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({

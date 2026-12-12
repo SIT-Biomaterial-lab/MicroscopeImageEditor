@@ -145,11 +145,11 @@ test.describe("保存される画像", () => {
     expect(Math.abs(saved.bar!.length - expected)).toBeLessThanOrEqual(TOLERANCE);
   });
 
-  test("スケールバーの長さを半分にすると線も半分になる", async ({ page }) => {
-    await commit(inputs(page).length, "25");
+  test("スケールバーの長さを 2 倍にすると線も 2 倍になる", async ({ page }) => {
+    await commit(inputs(page).length, "100");
 
     const saved = await inspectSavedImage(page, await saveImage(page));
-    const expected = toPixels(25, DPM.upright.x200); // 約 86px
+    const expected = toPixels(100, DPM.upright.x200); // 約 345px
     expect(Math.abs(saved.bar!.length - expected)).toBeLessThanOrEqual(TOLERANCE);
   });
 
@@ -236,25 +236,28 @@ test.describe("倒立顕微鏡の画像", () => {
     await selectImage(page, "inverted_x100.png");
   });
 
-  test("x100 の 50um が倒立顕微鏡の校正値どおりの長さで描かれる", async ({ page }) => {
-    // 既定の 100um は画像の右端からはみ出すため(下のテストを参照)、50um で確かめる
-    await commit(inputs(page).length, "50");
+  test("x100 の 100um が倒立顕微鏡の校正値どおりの長さで描かれる", async ({ page }) => {
     const saved = await inspectSavedImage(page, await saveImage(page));
-    const expected = toPixels(50, DPM.inverted.x100); // 約 110px
+    const expected = toPixels(100, DPM.inverted.x100); // 約 221px
     expectSize(saved, 1938, 1460);
     expect(Math.abs(saved.bar!.length - expected)).toBeLessThanOrEqual(TOLERANCE);
   });
 
-  test("既定の設定のまま保存しても、スケールバーが画像の端で切れない", async ({
-    page,
-  }) => {
-    // 既知の不具合: 倒立顕微鏡 x100 の既定の長さ 100um は約 221px で、
-    // 既定の位置(中央が右端から 100px)に置くと右側の約 10px が画像の外に出て切れる。
-    // アプリ側を直すとこのテストが通るようになるので、そのときに test.fail() を外す。
-    test.fail();
+  test("既定の位置ではみ出す長さでも、画像の端で切れずに保存される", async ({ page }) => {
+    // 100um(約 221px)は、中央を右端から 100px に置くと約 10px はみ出す長さ
     const saved = await inspectSavedImage(page, await saveImage(page));
-    const expected = toPixels(100, DPM.inverted.x100);
-    expect(Math.abs(saved.bar!.length - expected)).toBeLessThanOrEqual(TOLERANCE);
+    const bar = saved.bar!;
+    expect(bar.x + bar.length).toBeLessThanOrEqual(saved.width);
+
+    // さらに長くしても切れない。
+    // 右端にぴったり寄るので、保存画像が 1 ピクセル小さくなる件(expectSize を参照)の
+    // 影響を受ける。その分を見込んで誤差 1% 以内とする。
+    await commit(inputs(page).length, "300");
+    const longer = await inspectSavedImage(page, await saveImage(page));
+    const expected = toPixels(300, DPM.inverted.x100); // 約 663px
+    expect(Math.abs(longer.bar!.length - expected)).toBeLessThanOrEqual(
+      expected * 0.01
+    );
   });
 
   test("色合成で選んだ色に着色して保存する", async ({ page }) => {
