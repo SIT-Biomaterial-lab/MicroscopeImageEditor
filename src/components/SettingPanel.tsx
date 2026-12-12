@@ -77,7 +77,7 @@ const SettingPanel = () => {
         (item) => item === str
       );
     },
-    [UPRIGHT_OBJLENS_OPTIONS, INVERTED_OBJLENS_OPTIONS]
+    []
   );
 
   // 倍率の切り替え
@@ -102,7 +102,7 @@ const SettingPanel = () => {
     (str: string): str is ScalebarColorOption => {
       return SCALEBAR_COLOR_OPTIONS.some((item) => item === str);
     },
-    [SCALEBAR_COLOR_OPTIONS]
+    []
   );
 
   // スケールバーの色の切り替え
@@ -117,7 +117,7 @@ const SettingPanel = () => {
     (str: string): str is FontWeightOption => {
       return FONT_WEIGHT_OPTIONS.some((item) => item === str);
     },
-    [FONT_WEIGHT_OPTIONS]
+    []
   );
 
   // 文字の太さの切り替え
@@ -132,7 +132,7 @@ const SettingPanel = () => {
   };
 
   const handleMicroscopeTypeChange = useCallback(
-    (sid: Symbol | undefined, objLens: ObjlensOption) => (e: string) => {
+    (sid: symbol | undefined, objLens: ObjlensOption) => (e: string) => {
       if (sid) {
         if (!isMicroscopeType(e)) return;
         if (e === "upright") {
@@ -155,12 +155,7 @@ const SettingPanel = () => {
         }
       }
     },
-    [
-      isMicroscopeType,
-      updateLoadedImage,
-      isUprightObjlensOption,
-      isInvertedObjlensOption,
-    ]
+    [updateLoadedImage]
   );
 
   return (

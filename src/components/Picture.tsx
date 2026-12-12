@@ -29,7 +29,7 @@ import { getDPMConfig, getScalebarLength } from "@/Modules/Magnification";
 import { DEFAULT_SCALEBAR_BACKGROUND_PADDING } from "@/constant/config";
 
 type Props = {
-  imageId?: Symbol;
+  imageId?: symbol;
   className?: string;
   downloadable?: boolean;
   draggable?: boolean;
@@ -154,8 +154,7 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
         return [dispSclLen, sclGrpWid, sclGrpHeit, sclTxtWid];
       }, // um単位であるため
       [
-        getScalebarLength,
-        getDPMConfig,
+        calcTextWidth,
         scalebarLength,
         microscopeType,
         objLens,
@@ -175,17 +174,18 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
     // スケールバーをドラッグで動かすときにカーソルを十字の矢印に変える
     useEffect(() => {
       if (!draggable) return;
-      scalebarGroupRef.current?.on("mouseover", () => {
+      const scalebarGroup = scalebarGroupRef.current;
+      scalebarGroup?.on("mouseover", () => {
         document.body.style.cursor = "move";
       });
-      scalebarGroupRef.current?.on("mouseout", () => {
+      scalebarGroup?.on("mouseout", () => {
         document.body.style.cursor = "auto";
       });
       return () => {
-        scalebarGroupRef.current?.off("mouseover");
-        scalebarGroupRef.current?.off("mouseout");
+        scalebarGroup?.off("mouseover");
+        scalebarGroup?.off("mouseout");
       };
-    }, [scalebarGroupRef, editedImage]);
+    }, [scalebarGroupRef, editedImage, draggable]);
 
     // ドラッグ操作中のハンドリング
     const handleDragMove = useCallback(() => {
@@ -202,7 +202,6 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
         )
       );
     }, [
-      originImage,
       imageWidth,
       imageHeight,
       scalebarGroupRef,
@@ -230,12 +229,11 @@ const Picture = forwardRef<ExecDownloadRef, Props>(
         });
       }
     }, [
-      editedImage,
       scalebarGroupRef,
-      fontSize,
-      lineWidth,
       scalebarGroupWidth,
-      imageId,
+      scalebarGroupHeight,
+      scalebarConfig,
+      updateScalebarConfig,
       imageWidth,
       imageHeight,
     ]);

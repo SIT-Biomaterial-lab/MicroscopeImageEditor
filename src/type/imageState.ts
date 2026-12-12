@@ -17,7 +17,7 @@ export type MagnificationOption =
     };
 
 export type LoadedImageCore = {
-  id: Symbol;
+  id: symbol;
   originImage: HTMLImageElement;
   imageColor: ColorOption;
   editedImage: HTMLImageElement;

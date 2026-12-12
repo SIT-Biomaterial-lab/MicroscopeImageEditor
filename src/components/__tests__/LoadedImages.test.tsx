@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 // mock LoadedImageItem (and thus avoid importing Konva/react-konva)
 vi.mock('@/components/LoadedImageItem', () => ({
-  default: (props: any) => <div data-testid="item">{props.loadedImage?.name}</div>,
+  default: (props: { loadedImage?: { name?: string } }) => <div data-testid="item">{props.loadedImage?.name}</div>,
 }));
 
 import LoadedImages from '@/components/LoadedImages';

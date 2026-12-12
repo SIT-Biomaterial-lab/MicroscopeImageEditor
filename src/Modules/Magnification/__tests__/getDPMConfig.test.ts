@@ -14,7 +14,7 @@ describe('getDPMConfig のテスト', () => {
   });
 
   it('不一致ペアの場合に upright の値へフォールバックすること', () => {
-    const v = getDPMConfig('inverted', 'x40' as any);
+    const v = getDPMConfig('inverted', 'x40' as never);
     expect(v).toBe(DPM_CONFIG.upright.x40);
   });
 });
