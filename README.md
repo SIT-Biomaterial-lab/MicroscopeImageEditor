@@ -1,7 +1,7 @@
 # Scalebar Adder
 
 顕微鏡で撮影した画像に、簡単にスケールバーを追加できる Web アプリケーションです。  
-URL: https://motonum.github.io/MicroscopeImageEditor/
+URL: https://sit-biomaterial-lab.github.io/MicroscopeImageEditor/
 
 ## 概要
 
