@@ -1,7 +1,7 @@
 # Scalebar Adder
 
 顕微鏡で撮影した画像に、簡単にスケールバーを追加できる Web アプリケーションです。  
-URL: https://motonum.github.io/MicroscopeImageEditor/
+URL: https://sit-biomaterial-lab.github.io/MicroscopeImageEditor/
 
 ## 概要
 
@@ -54,3 +54,58 @@ URL: https://motonum.github.io/MicroscopeImageEditor/
 - **状態管理**: Jotai
 - **UI**: Tailwind CSS, shadcn/ui
 - **グラフィック**: Konva.js, react-konva
+
+## 開発に参加する
+
+### 必要なもの
+
+- Node.js 22.12 以上(`.nvmrc` にバージョンを記載しています。nvm を使っている場合は `nvm use` で揃います)
+- npm(Node.js に同梱)
+
+### セットアップ
+
+```bash
+git clone https://github.com/SIT-Biomaterial-lab/MicroscopeImageEditor.git
+cd MicroscopeImageEditor
+npm ci
+npm run dev
+```
+
+`npm run dev` を実行すると、ターミナルに表示される URL(通常は http://localhost:5173/MicroscopeImageEditor/ )で開発用の画面を開けます。
+
+### よく使うコマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバーを起動する |
+| `npm run lint` | ESLint でコードをチェックする |
+| `npm test` | テストを 1 回実行する |
+| `npm run test:watch` | ファイルの変更を監視しながらテストを実行する |
+| `npm run test:coverage` | カバレッジつきでテストを実行する(結果は `coverage/` に出力) |
+| `npm run build` | 型チェックと本番用ビルドを行う(結果は `dist/` に出力) |
+| `npm run preview` | ビルド結果をローカルで確認する |
+
+### 変更の流れ
+
+1. `main` からブランチを作成して変更します。
+2. `npm run lint`、`npm test`、`npm run build` が通ることを確認します。
+3. Pull Request を作成します。GitHub Actions(`.github/workflows/ci.yml`)が lint、ビルド、テストを自動で実行します。
+4. `main` にマージされると、`.github/workflows/main.yml` が GitHub Pages へ自動でデプロイします。lint かテストが失敗した場合はデプロイされません。
+
+依存パッケージの更新は Dependabot が月に 1 回 Pull Request を作成します。
+
+## 顕微鏡の設定値を変更する
+
+スケールバーの長さは、顕微鏡の種類と対物レンズの倍率ごとに決めた校正値から計算しています。機材や撮影設定が変わったときは、次のファイルを更新してください。
+
+| 変更したい内容 | ファイル |
+| --- | --- |
+| 校正値(`DPM_CONFIG`。1 m あたりのピクセル数) | `src/constant/config.ts` |
+| 倍率ごとのスケールバーの初期の長さ(`DEFAULT_SCALEBAR_LENGTH`。µm 単位) | `src/constant/config.ts` |
+| 選択できる倍率と顕微鏡の種類 | `src/type/options.ts` |
+| ファイル名と解像度からの自動判別 | `src/Modules/Magnification/inferMagnification.ts` |
+
+- 校正値は「1 m が画像上で何ピクセルになるか」を表します。たとえば正立顕微鏡の x200 は 3449528.42 で、1 µm が約 3.45 ピクセルに相当します。
+- 新しい値は、長さが分かっている対象(対物ミクロメーターなど)を撮影し、`ピクセル数 ÷ 実際の長さ(m)` で求めます。
+- 倒立顕微鏡かどうかは、画像の解像度が 1938 × 1460 ピクセル(誤差 ±5)かどうかで判別しています。それ以外の解像度はすべて正立顕微鏡として扱います。
+- 値を変更したら、`src/Modules/Magnification/__tests__/` のテストも合わせて確認してください。
