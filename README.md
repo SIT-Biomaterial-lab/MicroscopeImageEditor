@@ -82,6 +82,7 @@ npm run dev
 | `npm test` | テストを 1 回実行する |
 | `npm run test:watch` | ファイルの変更を監視しながらテストを実行する |
 | `npm run test:coverage` | カバレッジつきでテストを実行する(結果は `coverage/` に出力) |
+| `npm run test:e2e` | 本番ビルドを実際のブラウザで動かす E2E テストを実行する |
 | `npm run build` | 型チェックと本番用ビルドを行う(結果は `dist/` に出力) |
 | `npm run preview` | ビルド結果をローカルで確認する |
 
@@ -93,11 +94,25 @@ npm run dev
 - 校正値を変更したときは `src/constant/__tests__/config.test.ts` の期待値も合わせて更新してください。意図しない書き換えに気づくためのテストです。
 - Konva(canvas)はテスト環境で動かないため、`Picture` のテストでは描画部品を差し替えて、渡される寸法や位置を検証しています。
 
+### E2E テスト
+
+`e2e/` に Playwright のテストがあります。本番ビルドを Chromium で開き、画像の読み込み、設定の変更、色合成、スケールバーのドラッグ、保存までを実際に操作して確かめます。
+
+```bash
+npx playwright install chromium   # 初回だけ。ブラウザをダウンロードする
+npm run test:e2e
+```
+
+- 保存された PNG を読み込み、スケールバーの線の長さ、太さ、位置をピクセル単位で測って校正値と照合しています。文字の形はフォントに左右されるため、画像全体の見た目の比較はしていません。
+- テスト用の画像は `e2e/fixtures/` にあります。作り直すときは `node e2e/fixtures/generate.mjs` を実行します。
+- 失敗したときは `npx playwright show-report` で操作の記録を確認できます。CI では `playwright-report` という名前で保存されます。
+- `test.fail()` がついたテストは既知の不具合を記録したものです。アプリを直すと失敗に変わるので、そのときに `test.fail()` を外してください。
+
 ### 変更の流れ
 
 1. `main` からブランチを作成して変更します。
 2. `npm run lint`、`npm test`、`npm run build` が通ることを確認します。
-3. Pull Request を作成します。GitHub Actions(`.github/workflows/ci.yml`)が lint、ビルド、テストを自動で実行します。
+3. Pull Request を作成します。GitHub Actions(`.github/workflows/ci.yml`)が lint、ビルド、テスト、E2E テストを自動で実行します。
 4. `main` にマージされると、`.github/workflows/main.yml` が GitHub Pages へ自動でデプロイします。lint かテストが失敗した場合はデプロイされません。
 
 依存パッケージの更新は Dependabot が月に 1 回 Pull Request を作成します。

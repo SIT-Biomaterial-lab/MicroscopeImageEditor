@@ -11,6 +11,8 @@ export default defineConfig({
     // Use jsdom for React component tests
     environment: 'jsdom',
     setupFiles: ['./src/setupTests.ts'],
+    // e2e/ は Playwright のテストなので対象外
+    include: ['src/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8', // use V8 coverage provider
       reporter: ['text', 'html'],
