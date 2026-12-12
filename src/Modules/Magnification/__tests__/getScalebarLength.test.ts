@@ -25,4 +25,16 @@ describe('getScalebarLength', () => {
     const v = getScalebarLength(custom, 'inverted', 'x40');
     expect(v).toBe(DEFAULT_SCALEBAR_LENGTH.upright.x40);
   });
+
+  it('正立顕微鏡で倒立顕微鏡にもある倍率を指定したとき、正立顕微鏡の値を返すこと', () => {
+    expect(getScalebarLength(custom, 'upright', 'x200')).toBe(333);
+  });
+
+  it('初期値がすべての倍率で正の数であること', () => {
+    Object.values(DEFAULT_SCALEBAR_LENGTH).forEach((byLens) => {
+      Object.values(byLens).forEach((length) => {
+        expect(length).toBeGreaterThan(0);
+      });
+    });
+  });
 });
